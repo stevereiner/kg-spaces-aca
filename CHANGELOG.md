@@ -4,6 +4,18 @@ All notable changes to KG Spaces for Alfresco Content App are documented in this
 follow the [Flexible GraphRAG](https://github.com/stevereiner/flexible-graphrag) release they go
 with, and the `@flexible-graphrag/angular-ui` library version they need.
 
+## [2026-12-27] — v0.12.0: goes with Flexible GraphRAG 0.12.0
+
+### Changed
+
+- Version 0.12.0. Requires `@flexible-graphrag/angular-ui` ^0.12.0, for a Flexible GraphRAG
+  0.12.0 backend. The library's UI is unchanged.
+
+### Fixed
+
+- **View KG Spaces graph of this folder** could show documents from outside the folder (the graph
+  loaded before the folder's path was known). It now loads once the path is known.
+
 ## [2026-11-16] — v0.11.0: goes with Flexible GraphRAG 0.11.0
 
 ### Changed

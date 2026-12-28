@@ -74,6 +74,8 @@ export class KgSpacesPageComponent implements OnInit, OnDestroy {
   /** GRAPH shows these instead: a "Show graph" on Processing, Hybrid Search or AI Chat (a job, results, sources). */
   graph: GraphShowEvent | null = null;
   graphKey = 0;
+  /** The latest graph asked for: a path lookup that finishes after a newer one is dropped. */
+  private graphRequest = 0;
 
   private static readonly CHAT_TAB = 3;
   private static readonly GRAPH_TAB = 4;
@@ -155,17 +157,32 @@ export class KgSpacesPageComponent implements OnInit, OnDestroy {
     this.withPath(nodeId, name, () => this.chatScope, (scope) => this.chatScope = scope);
   }
 
-  /** "View KG Spaces graph of this document / folder": open GRAPH on that node, scoped as AI CHAT is. */
+  /**
+   * "View KG Spaces graph of this document / folder": open GRAPH on that node. The tab loads as soon as it has a scope,
+   * and a folder without its path would match every document, so the scope is set once the path is known.
+   */
   private viewGraph(nodeId: string, name: string, isFolder: boolean): void {
     this.restoreSelection();
     this.selectedTabIndex = KgSpacesPageComponent.GRAPH_TAB;
     this.graph = null;
-    this.graphScope = this.nodeScope(nodeId, name, isFolder);
-    this.withPath(nodeId, name, () => this.graphScope, (scope) => this.graphScope = scope);
+    this.graphScope = null;
+    const request = ++this.graphRequest;
+    this.selection.resolveNodeDetails([nodeId]).subscribe(([node]) => {
+      if (request !== this.graphRequest) {
+        return;
+      }
+      const scope = this.nodeScope(nodeId, name, isFolder);
+      if (node) {
+        this.graphScope = { ...scope, path: node.path, name: name || node.name, is_folder: !!node.isFolder };
+      } else if (!isFolder) {
+        this.graphScope = scope;   // a document is found by its id alone
+      }
+    });
   }
 
   /** "Show graph" on another tab: GRAPH on that job's, those results' or those sources' documents. */
   onShowGraph(event: GraphShowEvent): void {
+    this.graphRequest++;
     this.graph = event;
     this.graphKey++;
     this.selectedTabIndex = KgSpacesPageComponent.GRAPH_TAB;
